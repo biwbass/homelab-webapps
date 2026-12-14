@@ -1,9 +1,12 @@
 # external-dns-internal watches gateway-httproute sources and writes
-# www.jordanthomas.site into the etcd CoreDNS reads, pointing at the Gateway's
-# MetalLB VIP, so the name resolves on the LAN with no extra work here.
+# jordanthomas.site and www.jordanthomas.site into the etcd CoreDNS reads,
+# pointing at the Gateway's MetalLB VIP, so both names resolve on the LAN with
+# no extra work here. The apex needs matching listeners on the Gateway
+# (https-apex/http-apex in homelab-infra apps/gateway-config) -- a listener
+# carries one hostname and the wildcard does not match the bare domain.
 #
-# Public access is a separate step the app README describes: a Cloudflare
-# record for www.jordanthomas.site pointing at the tunnel/gateway.
+# Public access is a separate step the app README describes: Cloudflare
+# records for both names pointing at the tunnel/gateway.
 #
 # TLS is the wildcard already terminating at the gateway listener, so there is
 # nothing to issue here.
@@ -12,11 +15,17 @@ kind: HTTPRoute
 metadata:
   name: homesite
   namespace: homesite
+  labels:
+    # Publishes public Cloudflare records for both hostnames below, as
+    # proxied CNAMEs to the tunnel -- see "Public hostnames" in the
+    # homelab-infra README. Remove to make the site LAN-only again.
+    homelab/public: "true"
 spec:
   parentRefs:
     - name: nginx-gateway
       namespace: gateway
   hostnames:
+    - jordanthomas.site
     - www.jordanthomas.site
   rules:
     - backendRefs:
