@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: homesite
+  name: canopy
   namespace: argocd
   annotations:
     # A workload: it lands after the Gateway (0), its CRDs and cert-manager
@@ -15,10 +15,10 @@ spec:
   source:
     repoURL: https://github.com/biwbass/homelab-webapps
     targetRevision: HEAD
-    path: apps/homesite/manifests
+    path: apps/canopy/manifests
   destination:
     name: in-cluster
-    namespace: homesite
+    namespace: canopy
   syncPolicy:
     automated:
       prune: true
