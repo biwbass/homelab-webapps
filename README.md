@@ -1,0 +1,81 @@
+# homelab-webapps
+
+GitOps repo for the personal web apps running on the homelab cluster:
+**homesite**, **tic-tac-toe**, and **canopy**. Split out of `homelab-infra`,
+which stays the home of the cluster's own components (gateway, DNS, secrets,
+runners, ...). Everything here is a workload that serves a website; nothing
+here changes the cluster itself.
+
+The app code and its images live in the separate app repos
+(`biwbass/homesite`, `biwbass/tic-tac-toe`, `biwbass/canopy`). Their CI builds
+a multi-arch image into `registry.jordanthomas.site` on every merge to main
+and — once the bump App is configured — opens a PR here rewriting the
+`image:` line. This repo holds where the apps run: namespace, Deployment,
+Service, and HTTPRoute, following the same pattern as the workloads in
+`homelab-infra` (`apps/hailo-detect` is the closest reference).
+
+## Layout
+
+```
+bootstrap/
+  app-project.yaml      # the ArgoCD AppProject — applied once by hand
+  root-application.yaml # the app-of-apps Application — applied once by hand
+apps/
+  <app>/
+    application.yaml    # the ArgoCD Application, project: webapps
+    manifests/          # namespace, deployment, service, httproute
+```
+
+## Bootstrap (once, by hand)
+
+Argo CD cannot create the AppProject an Application belongs to, and the root
+Application has no Application to be created by, so the first two objects are
+applied manually. After that it is all GitOps:
+
+```sh
+kubectl apply -f bootstrap/app-project.yaml
+kubectl apply -f bootstrap/root-application.yaml
+```
+
+`root-application` then watches `apps/*/application.yaml` and syncs each app
+with `automated` + `prune` + `selfHeal`, exactly like `root-app` in
+`homelab-infra`. Adding an app is a new `apps/<name>/` directory with an
+`application.yaml` — nothing else to register. Deleting one is `git rm` of the
+directory: the finalizer on each Application cascades the cleanup.
+
+## The webapps project
+
+`bootstrap/app-project.yaml` scopes the cluster side of that split: the only
+source is this repo, and the only destinations are the three per-app
+namespaces on the in-cluster destination. A workload here cannot write to the
+`homelab-infra` namespaces, and it cannot create cluster-scoped resources.
+
+## Naming and DNS
+
+Each app gets its own namespace, labeled `gateway-access: "true"` — without
+that label the Gateway rejects its HTTPRoute (see the `allowedRoutes` selector
+in `homelab-infra/apps/gateway-config`). Hostnames:
+
+| App | Hostname | Notes |
+|---|---|---|
+| homesite | `www.jordanthomas.site` | LAN via external-dns-internal; public access needs a Cloudflare record, per the app README |
+| tic-tac-toe | `tictactoe.jordanthomas.site` | LAN only |
+| canopy | `canopy.jordanthomas.site` | LAN only |
+
+TLS is the wildcard already terminating at the gateway listener; there is
+nothing to issue per app.
+
+## Images
+
+Never a floating tag: the cluster policy rejects `:latest`, and Argo would
+have nothing to roll back to. The initial `REPLACE_ME`-era tags were replaced
+by the first CI runs; from then on the bump jobs keep the `image:` line
+current. The bump job is skipped until `BUMP_APP_CLIENT_ID` (variable) and
+`BUMP_APP_PRIVATE_KEY` (secret) are set on each app repo and the
+`bump-app-biwbass` installation includes this repo.
+
+## Secrets
+
+There are none, and there should not be: these are static sites. If an app
+ever needs a credential, it goes through OpenBao + an `ExternalSecret` like
+the rest of the estate — never committed, not even sealed.

@@ -1,0 +1,10 @@
+# Argo's CreateNamespace=true makes this namespace, but unlabelled. This is
+# what labels it, and without the label the HTTPRoute below is rejected by
+# the Gateway with "Not Permitted" -- see the allowedRoutes selector in
+# homelab-infra/apps/gateway-config/manifests/gateway.yaml.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tic-tac-toe
+  labels:
+    gateway-access: "true"

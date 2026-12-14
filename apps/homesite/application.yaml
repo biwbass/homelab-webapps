@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: homesite
+  namespace: argocd
+  annotations:
+    # A workload: it lands after the Gateway (0), its CRDs and cert-manager
+    # (-1) and internal DNS (3), the same wave the workloads in homelab-infra
+    # use.
+    argocd.argoproj.io/sync-wave: "5"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: webapps
+  source:
+    repoURL: https://github.com/biwbass/homelab-webapps
+    targetRevision: HEAD
+    path: apps/homesite/manifests
+  destination:
+    name: in-cluster
+    namespace: homesite
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

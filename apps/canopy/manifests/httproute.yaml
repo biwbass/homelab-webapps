@@ -1,0 +1,24 @@
+# external-dns-internal watches gateway-httproute sources and writes
+# canopy.jordanthomas.site into the etcd CoreDNS reads, pointing at the Gateway's
+# MetalLB VIP, so the name resolves on the LAN with no extra work here.
+#
+# LAN only: there is no Cloudflare record for this name, so it does not
+# resolve outside the cluster's DNS.
+#
+# TLS is the wildcard already terminating at the gateway listener, so there is
+# nothing to issue here.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: canopy
+  namespace: canopy
+spec:
+  parentRefs:
+    - name: nginx-gateway
+      namespace: gateway
+  hostnames:
+    - canopy.jordanthomas.site
+  rules:
+    - backendRefs:
+        - name: canopy
+          port: 80

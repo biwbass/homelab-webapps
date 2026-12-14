@@ -1,0 +1,32 @@
+# The app-of-apps entry point for this repo, the same pattern as root-app in
+# homelab-infra. Applied once by hand (see README.md); everything under apps/
+# is GitOps from then on.
+#
+# It lives in the default project on purpose: it deploys child Applications
+# that belong to the webapps project, and an Application can only be created
+# in a project that already allows its destination — the root app's own
+# destination is the argocd namespace, which the webapps project does not
+# (and should not) list.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: webapps-root
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/biwbass/homelab-webapps
+    targetRevision: HEAD
+    path: apps
+    directory:
+      recurse: true
+      include: "*/application.yaml"
+  destination:
+    name: in-cluster
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

@@ -1,0 +1,24 @@
+# external-dns-internal watches gateway-httproute sources and writes
+# www.jordanthomas.site into the etcd CoreDNS reads, pointing at the Gateway's
+# MetalLB VIP, so the name resolves on the LAN with no extra work here.
+#
+# Public access is a separate step the app README describes: a Cloudflare
+# record for www.jordanthomas.site pointing at the tunnel/gateway.
+#
+# TLS is the wildcard already terminating at the gateway listener, so there is
+# nothing to issue here.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: homesite
+  namespace: homesite
+spec:
+  parentRefs:
+    - name: nginx-gateway
+      namespace: gateway
+  hostnames:
+    - www.jordanthomas.site
+  rules:
+    - backendRefs:
+        - name: homesite
+          port: 80

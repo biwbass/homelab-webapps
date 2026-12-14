@@ -1,0 +1,59 @@
+# Built from https://github.com/biwbass/homesite -- that repo holds the
+# application and its image, this one holds where it runs. The seam between
+# them is the `image:` line below, which the homesite CI bump job rewrites.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: homesite
+  namespace: homesite
+  labels:
+    app.kubernetes.io/name: homesite
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: homesite
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: homesite
+    spec:
+      securityContext:
+        # The image is nginxinc/nginx-unprivileged: it runs as a non-root
+        # user on 8080, which is what the cluster's security policy expects.
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: homesite
+          # Never a floating tag: the cluster policy rejects :latest, and
+          # Argo would have nothing to roll back to. This line is rewritten
+          # by the homesite CI bump job on every merge to its main -- keep
+          # the `registry.jordanthomas.site/homesite:` prefix exactly as it
+          # is; the bump job anchors its edit on it.
+          image: registry.jordanthomas.site/homesite:dcf740c
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          # A static site: nginx serving files. Estimates, not measurements.
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 10
