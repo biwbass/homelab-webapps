@@ -22,8 +22,16 @@ metadata:
     homelab/public: "true"
 spec:
   parentRefs:
+    # Pinned to the HTTPS listeners via sectionName: the http listeners get
+    # their own redirect-only route (httproute-redirect.yaml). Without this,
+    # this route would attach to every matching listener and answer plain
+    # HTTP itself instead of letting the redirect happen.
     - name: nginx-gateway
       namespace: gateway
+      sectionName: https
+    - name: nginx-gateway
+      namespace: gateway
+      sectionName: https-apex
   hostnames:
     - jordanthomas.site
     - www.jordanthomas.site
