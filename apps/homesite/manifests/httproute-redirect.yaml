@@ -1,0 +1,44 @@
+# HTTP -> HTTPS for the homesite hostnames, the per-route version of the
+# TODO in homelab-infra apps/gateway-config (gateway.yaml): a rule with a
+# RequestRedirect filter and no backendRefs is a pure redirect -- the gateway
+# answers 301 and the pod is never touched.
+#
+# Pinned to the http listeners with sectionName; the serving route
+# (httproute.yaml) is pinned to the https listeners, so the two never
+# overlap on a listener.
+#
+# Note: this only catches traffic that reaches the gateway's HTTP listeners
+# -- LAN clients on the MetalLB VIP. Public http:// traffic arrives through
+# the Cloudflare Tunnel, which dials the gateway's 443 listener directly, so
+# redirecting it is a zone setting in Cloudflare ("Always Use HTTPS"), not
+# something this route can do.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: homesite-http-redirect
+  namespace: homesite
+  labels:
+    app.kubernetes.io/name: homesite
+  annotations:
+    # This route shares the serving route's hostnames but has no backend and
+    # must not appear in DNS -- keep external-dns (which watches every
+    # HTTPRoute) from treating it as an endpoint.
+    external-dns.alpha.kubernetes.io/exclude: "true"
+spec:
+  parentRefs:
+    - name: nginx-gateway
+      namespace: gateway
+      sectionName: http
+    - name: nginx-gateway
+      namespace: gateway
+      sectionName: http-apex
+  hostnames:
+    - jordanthomas.site
+    - www.jordanthomas.site
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            port: 443
+            statusCode: 301
