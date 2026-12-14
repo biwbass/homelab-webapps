@@ -48,7 +48,8 @@ directory: the finalizer on each Application cascades the cleanup.
 `bootstrap/app-project.yaml` scopes the cluster side of that split: the only
 source is this repo, and the only destinations are the three per-app
 namespaces on the in-cluster destination. A workload here cannot write to the
-`homelab-infra` namespaces, and it cannot create cluster-scoped resources.
+`homelab-infra` namespaces, and the only cluster-scoped resource it may create
+is a Namespace (each app carries one, for the gateway-access label).
 
 ## Naming and DNS
 

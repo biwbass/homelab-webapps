@@ -25,6 +25,9 @@ spec:
       namespace: tic-tac-toe
     - server: https://kubernetes.default.svc
       namespace: canopy
-  # No cluster-scoped resources: web apps deploy Deployments, Services,
-  # Namespaces and HTTPRoutes, nothing else.
-  clusterResourceWhitelist: []
+  # Namespace is cluster-scoped and each app carries one (for the
+  # gateway-access label). Nothing else cluster-wide: no CRDs, no RBAC,
+  # no clusterroles.
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
