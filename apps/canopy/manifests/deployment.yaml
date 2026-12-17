@@ -31,7 +31,7 @@ spec:
           # by the canopy CI bump job on every merge to its main -- keep
           # the `registry.jordanthomas.site/canopy:` prefix exactly as it
           # is; the bump job anchors its edit on it.
-          image: registry.jordanthomas.site/canopy:d76cbe5
+          image: registry.jordanthomas.site/canopy:5bf3af7
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
