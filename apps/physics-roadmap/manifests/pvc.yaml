@@ -1,0 +1,16 @@
+# The roadmap's SQLite database (roadmap.db plus its WAL files). One tiny
+# file: 1Gi is the smallest sensible Longhorn volume, not an estimate of need.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: physics-roadmap-data
+  namespace: physics-roadmap
+  labels:
+    app.kubernetes.io/name: physics-roadmap
+spec:
+  accessModes: ["ReadWriteOnce"]
+  # Explicit, although longhorn is the cluster default.
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 1Gi

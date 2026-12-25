@@ -1,13 +1,14 @@
 # homelab-webapps
 
 GitOps repo for the personal web apps running on the homelab cluster:
-**homesite**, **tic-tac-toe**, and **canopy**. Split out of `homelab-infra`,
+**homesite**, **tic-tac-toe**, **canopy** and **physics-roadmap**. Split out of `homelab-infra`,
 which stays the home of the cluster's own components (gateway, DNS, secrets,
 runners, ...). Everything here is a workload that serves a website; nothing
 here changes the cluster itself.
 
 The app code and its images live in the separate app repos
-(`biwbass/homesite`, `biwbass/tic-tac-toe`, `biwbass/canopy`). Their CI builds
+(`biwbass/homesite`, `biwbass/tic-tac-toe`, `biwbass/canopy`,
+`biwbass/physics-roadmap`). Their CI builds
 a multi-arch image into `registry.jordanthomas.site` on every merge to main
 and — once the bump App is configured — opens a PR here rewriting the
 `image:` line. This repo holds where the apps run: namespace, Deployment,
@@ -62,6 +63,7 @@ in `homelab-infra/apps/gateway-config`). Hostnames:
 | homesite | `www.jordanthomas.site` | LAN via external-dns-internal; public access needs a Cloudflare record, per the app README |
 | tic-tac-toe | `tictactoe.jordanthomas.site` | LAN only |
 | canopy | `canopy.jordanthomas.site` | LAN only |
+| physics-roadmap | `physics.jordanthomas.site` | LAN only; no login, so never label the route public |
 
 TLS is the wildcard already terminating at the gateway listener; there is
 nothing to issue per app.
@@ -77,6 +79,7 @@ current. The bump job is skipped until `BUMP_APP_CLIENT_ID` (variable) and
 
 ## Secrets
 
-There are none, and there should not be: these are static sites. If an app
-ever needs a credential, it goes through OpenBao + an `ExternalSecret` like
+There are none, and there should not be. physics-roadmap is the one app with
+state, and it keeps it in a SQLite file on a Longhorn volume
+(`physics-roadmap-data`), so no database password exists. If an app ever needs a credential, it goes through OpenBao + an `ExternalSecret` like
 the rest of the estate — never committed, not even sealed.
