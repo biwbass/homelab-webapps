@@ -3,7 +3,7 @@
 # Application cannot create the project it belongs to.
 #
 # This is the cluster side of the split from homelab-infra: the project
-# accepts sources from this repo only, and only the three per-app namespaces
+# accepts sources from this repo only, and only the per-app namespaces
 # on the in-cluster destination. A workload here cannot write to the infra
 # namespaces homelab-infra manages, and cannot create cluster-scoped
 # resources.
@@ -14,7 +14,8 @@ metadata:
   namespace: argocd
 spec:
   description: >-
-    Personal web apps (homesite, tic-tac-toe, canopy), deployed from
+    Personal web apps (homesite, tic-tac-toe, canopy, physics-roadmap),
+    deployed from
     biwbass/homelab-webapps.
   sourceRepos:
     - https://github.com/biwbass/homelab-webapps
@@ -25,6 +26,8 @@ spec:
       namespace: tic-tac-toe
     - server: https://kubernetes.default.svc
       namespace: canopy
+    - server: https://kubernetes.default.svc
+      namespace: physics-roadmap
   # Namespace is cluster-scoped and each app carries one (for the
   # gateway-access label). Nothing else cluster-wide: no CRDs, no RBAC,
   # no clusterroles.

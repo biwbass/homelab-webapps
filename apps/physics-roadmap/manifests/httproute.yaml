@@ -1,0 +1,24 @@
+# external-dns-internal watches gateway-httproute sources and writes
+# physics.jordanthomas.site into the etcd CoreDNS reads, pointing at the Gateway's
+# MetalLB VIP, so the name resolves on the LAN with no extra work here.
+#
+# LAN only: there is no Cloudflare record for this name, and the route has no
+# homelab/public label. The app has no login, so it must stay that way.
+#
+# TLS is the wildcard already terminating at the gateway listener, so there is
+# nothing to issue here.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: physics-roadmap
+  namespace: physics-roadmap
+spec:
+  parentRefs:
+    - name: nginx-gateway
+      namespace: gateway
+  hostnames:
+    - physics.jordanthomas.site
+  rules:
+    - backendRefs:
+        - name: physics-roadmap
+          port: 80
