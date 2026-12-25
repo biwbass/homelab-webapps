@@ -31,7 +31,7 @@ spec:
           # by the homesite CI bump job on every merge to its main -- keep
           # the `registry.jordanthomas.site/homesite:` prefix exactly as it
           # is; the bump job anchors its edit on it.
-          image: registry.jordanthomas.site/homesite:414ef74
+          image: registry.jordanthomas.site/homesite:444c5ab
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
