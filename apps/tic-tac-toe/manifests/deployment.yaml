@@ -31,7 +31,7 @@ spec:
           # by the tic-tac-toe CI bump job on every merge to its main -- keep
           # the `registry.jordanthomas.site/tic-tac-toe:` prefix exactly as it
           # is; the bump job anchors its edit on it.
-          image: registry.jordanthomas.site/tic-tac-toe:4131aa6
+          image: registry.jordanthomas.site/tic-tac-toe:ab2b429
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
