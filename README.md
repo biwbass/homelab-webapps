@@ -19,7 +19,6 @@ Service, and HTTPRoute, following the same pattern as the workloads in
 
 ```
 bootstrap/
-  app-project.yaml      # the ArgoCD AppProject — applied once by hand
   root-application.yaml # the app-of-apps Application — applied once by hand
 apps/
   <app>/
@@ -29,14 +28,15 @@ apps/
 
 ## Bootstrap (once, by hand)
 
-Argo CD cannot create the AppProject an Application belongs to, and the root
-Application has no Application to be created by, so the first two objects are
-applied manually. After that it is all GitOps:
+The root Application has no Application to be created by, so it is applied
+manually. After that it is all GitOps:
 
 ```sh
-kubectl apply -f bootstrap/app-project.yaml
 kubectl apply -f bootstrap/root-application.yaml
 ```
+
+The `webapps` AppProject it needs already exists: it is managed in
+`homelab-infra` (see below), not here.
 
 `root-application` then watches `apps/*/application.yaml` and syncs each app
 with `automated` + `prune` + `selfHeal`, exactly like `root-app` in
@@ -46,11 +46,17 @@ directory: the finalizer on each Application cascades the cleanup.
 
 ## The webapps project
 
-`bootstrap/app-project.yaml` scopes the cluster side of that split: the only
-source is this repo, and the only destinations are the three per-app
-namespaces on the in-cluster destination. A workload here cannot write to the
-`homelab-infra` namespaces, and the only cluster-scoped resource it may create
-is a Namespace (each app carries one, for the gateway-access label).
+The `webapps` AppProject lives in `homelab-infra`
+(`apps/argocd-config/manifests/appproject-webapps.yaml`), synced by its
+`argocd-config` Application, because an Application cannot create the project
+it belongs to. It scopes the cluster side of the split: the only source is
+this repo, and the only destinations are the per-app namespaces on the
+in-cluster destination. A workload here cannot write to the `homelab-infra`
+namespaces, and the only cluster-scoped resource it may create is a Namespace
+(each app carries one, for the gateway-access label).
+
+**A new app needs its namespace added to that project's destinations, in a PR
+to `homelab-infra`, before its Application can sync.** Merge that PR first.
 
 ## Naming and DNS
 
