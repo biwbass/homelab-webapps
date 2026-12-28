@@ -1,9 +1,10 @@
 # LLM review notes — homelab-webapps
 
 This repo holds the ArgoCD deployment manifests for the homelab's web apps
-(canopy, homesite, tic-tac-toe). Layout: `apps/<name>/application.yaml` wires
-the app into the `webapps` AppProject, and `apps/<name>/manifests/*.yaml` holds
-the plain Kubernetes manifests (namespace, deployment, service, HTTPRoute).
+(canopy, homesite, physics-roadmap, tic-tac-toe). `apps/<name>/manifests/*.yaml`
+holds the plain Kubernetes manifests (namespace, deployment, service,
+HTTPRoute). The ArgoCD Applications and the `webapps` AppProject are in
+homelab-infra, so an Application manifest never belongs here.
 ArgoCD syncs `main` to the cluster. Most PRs here are single-line image-tag
 bumps opened by the bump-app after an app repo publishes a new image.
 
