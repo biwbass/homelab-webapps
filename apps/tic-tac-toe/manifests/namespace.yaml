@@ -1,10 +1,14 @@
-# Argo's CreateNamespace=true makes this namespace, but unlabelled. This is
-# what labels it, and without the label the HTTPRoute below is rejected by
-# the Gateway with "Not Permitted" -- see the allowedRoutes selector in
+# Without the gateway-access label the Gateway rejects the HTTPRoute below with
+# "Not Permitted" -- see the allowedRoutes selector in
 # homelab-infra/apps/gateway-config/manifests/gateway.yaml.
+#
+# Pod Security "restricted" refuses pods that run as root, privileged or with
+# host access.
 apiVersion: v1
 kind: Namespace
 metadata:
   name: tic-tac-toe
   labels:
     gateway-access: "true"
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
