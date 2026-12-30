@@ -1,0 +1,17 @@
+# The web address. It has to be the namespace's name, and it works on the LAN
+# and the tailnet only.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: dev-hello
+  namespace: dev-hello
+spec:
+  parentRefs:
+    - name: nginx-gateway
+      namespace: gateway
+  hostnames:
+    - dev-hello.jordanthomas.site
+  rules:
+    - backendRefs:
+        - name: dev-hello
+          port: 80

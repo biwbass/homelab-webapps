@@ -45,6 +45,16 @@ Application shows an error, which is harmless.
 **To remove an app,** take its name out of the same three files. That deletes
 the app and its volumes. Then `git rm` its directory here.
 
+### dev-* apps
+
+A folder named `apps/dev-<name>/` needs none of that: merging it makes the
+namespace `dev-<name>`, with its limits, and deploys `manifests/` into it. So
+leave the Namespace out. **Removing the folder deletes the app and its data.**
+
+Start from [`apps/dev-hello`](apps/dev-hello/manifests), without its
+`network-check.yaml`. What these apps can and can't do is in
+`apps/dev-namespaces/README.md` in `homelab-infra`.
+
 ## Naming and DNS
 
 Each app gets its own namespace, labeled `gateway-access: "true"` — without
