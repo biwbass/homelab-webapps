@@ -18,45 +18,32 @@ Service, and HTTPRoute, following the same pattern as the workloads in
 ## Layout
 
 ```
-bootstrap/
-  root-application.yaml # the app-of-apps Application — applied once by hand
 apps/
   <app>/
-    application.yaml    # the ArgoCD Application, project: webapps
     manifests/          # namespace, deployment, service, httproute
 ```
 
-## Bootstrap (once, by hand)
+## How it deploys
 
-The root Application has no Application to be created by, so it is applied
-manually. After that it is all GitOps:
+The Argo CD side lives in `homelab-infra`, in `apps/argocd-config/manifests/`,
+so that nothing here can change what this repo is allowed to deploy:
 
-```sh
-kubectl apply -f bootstrap/root-application.yaml
-```
+- `applicationset-webapps.yaml` makes one Application for each app on its
+  list. Each syncs `apps/<app>/manifests` from `main` with `automated` +
+  `prune` + `selfHeal`.
+- `appproject-webapps.yaml` is the `webapps` project they belong to. It allows
+  this repo as the only source, the apps' own namespaces as the only
+  destinations, and those Namespace objects as the only cluster-scoped
+  resources.
+- `webapps-pod-security.yaml` keeps those namespaces on Pod Security
+  `restricted`, so pods can't run as root, privileged or with host access.
 
-The `webapps` AppProject it needs already exists: it is managed in
-`homelab-infra` (see below), not here.
+**To add an app,** first add its name to all three, in one PR to
+`homelab-infra`. Until `apps/<name>/manifests/` is merged here, that
+Application shows an error, which is harmless.
 
-`root-application` then watches `apps/*/application.yaml` and syncs each app
-with `automated` + `prune` + `selfHeal`, exactly like `root-app` in
-`homelab-infra`. Adding an app is a new `apps/<name>/` directory with an
-`application.yaml` — nothing else to register. Deleting one is `git rm` of the
-directory: the finalizer on each Application cascades the cleanup.
-
-## The webapps project
-
-The `webapps` AppProject lives in `homelab-infra`
-(`apps/argocd-config/manifests/appproject-webapps.yaml`), synced by its
-`argocd-config` Application, because an Application cannot create the project
-it belongs to. It scopes the cluster side of the split: the only source is
-this repo, and the only destinations are the per-app namespaces on the
-in-cluster destination. A workload here cannot write to the `homelab-infra`
-namespaces, and the only cluster-scoped resource it may create is a Namespace
-(each app carries one, for the gateway-access label).
-
-**A new app needs its namespace added to that project's destinations, in a PR
-to `homelab-infra`, before its Application can sync.** Merge that PR first.
+**To remove an app,** take its name out of the same three files. That deletes
+the app and its volumes. Then `git rm` its directory here.
 
 ## Naming and DNS
 
