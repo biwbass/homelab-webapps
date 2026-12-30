@@ -8,6 +8,10 @@ homelab-infra, so an Application manifest never belongs here.
 ArgoCD syncs `main` to the cluster. Most PRs here are single-line image-tag
 bumps opened by the bump-app after an app repo publishes a new image.
 
+`apps/dev-<name>/` folders are different: an ApplicationSet in homelab-infra
+deploys each into the namespace `dev-<name>`, which it makes with its quota,
+network rules and labels. A Namespace manifest there is a mistake.
+
 When reviewing:
 - Bump PRs change one `image:` tag line in a deployment. The tag must be a
   short commit SHA the app repo's CI actually published; cluster policy
