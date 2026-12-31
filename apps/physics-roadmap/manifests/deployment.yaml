@@ -41,7 +41,7 @@ spec:
           # by the physics-roadmap CI bump job on every merge to its main --
           # keep the `registry.jordanthomas.site/physics-roadmap:` prefix
           # exactly as it is; the bump job anchors its edit on it.
-          image: registry.jordanthomas.site/physics-roadmap:059405f
+          image: registry.jordanthomas.site/physics-roadmap:5096cd3
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
